@@ -1,0 +1,12 @@
+{
+  "name": "心理调适专家系统",
+  "short_name": "心理专家",
+  "description": "困扰类型 · 持续时间 · 严重程度 · 生活事件 · 支持系统 → 推理可能状态与调适建议",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#064e3b",
+  "theme_color": "#064e3b",
+  "lang": "zh-CN",
+  "icons": []
+}
