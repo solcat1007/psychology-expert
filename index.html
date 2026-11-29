@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心理调适专家系统 · SOLCAT</title>
+<meta name="description" content="困扰类型 · 持续时间 · 严重程度 · 生活事件 · 支持系统 → 推理可能状态与调适建议">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#064e3b">
+<style>
+  :root{
+    --accent:#059669;--accent2:#0d9488;--ok:#22c55e;--warn:#f59e0b;--danger:#ef4444;
+    --bg1:#064e3b;--bg2:#065f46;--bg3:#022c22;
+    --panel:rgba(255,255,255,.94);--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));min-height:100vh;line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header.hero{color:#fff;text-align:center;padding:26px 12px 18px}
+  .hero .logo{font-size:52px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3));animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .hero h1{margin:8px 0 4px;font-size:clamp(24px,5vw,38px);letter-spacing:1px;
+    background:linear-gradient(90deg,#fff,#ddd6fe);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:4px 0;color:#e0e7ff;font-size:15px}
+  .hero .subsub{font-size:12.5px;color:#c7d2fe}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;
+    padding:5px 13px;font-size:12px;color:#e0e7ff;backdrop-filter:blur(6px)}
+  .badge.hot{background:rgba(239,68,68,.22);border-color:rgba(252,165,165,.6);color:#fee2e2}
+  .disclaimer{max-width:980px;margin:6px auto 20px;padding:13px 18px;border-radius:14px;font-size:13.5px;
+    background:rgba(254,243,199,.95);border:1.5px solid #fcd34d;color:#92400e;text-align:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .disclaimer.danger{background:rgba(254,226,226,.96);border-color:#fca5a5;color:#991b1b;font-weight:600}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border-radius:18px;box-shadow:0 18px 45px rgba(0,0,0,.22);overflow:hidden}
+  .card .head{padding:16px 20px;background:linear-gradient(100deg,var(--accent),var(--accent2));color:#fff;
+    display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+  .card .head .n{margin-left:auto;font-size:12px;font-weight:500;opacity:.9}
+  .card .body{padding:18px 20px}
+  .group{margin-bottom:18px}.group:last-child{margin-bottom:0}
+  .group h3{font-size:14px;margin:0 0 9px;color:#374151;display:flex;align-items:center;gap:7px}
+  .group h3::before{content:"";width:4px;height:15px;border-radius:4px;background:var(--accent)}
+  .hint{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{position:relative;cursor:pointer;user-select:none}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip span{display:inline-block;padding:7px 13px;border:1.5px solid var(--line);border-radius:999px;
+    background:#fff;color:#4b5563;font-size:13px;transition:.18s}
+  .chip:hover span{border-color:var(--accent);transform:translateY(-1px)}
+  .chip input:checked+span{background:linear-gradient(100deg,var(--accent),var(--accent2));
+    border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  input[type=text]{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:10px;
+    font-size:14px;font-family:inherit;outline:none;transition:.18s}
+  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button{cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;border:0;border-radius:11px;padding:11px 20px;transition:.18s}
+  .btn-main{color:#fff;background:linear-gradient(100deg,var(--accent),var(--accent2));box-shadow:0 8px 20px rgba(0,0,0,.2)}
+  .btn-main:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.3)}
+  .btn-ghost{background:#f3f4f6;color:#4b5563}.btn-ghost:hover{background:#e5e7eb}
+  .btn-small{padding:7px 13px;font-size:12px;background:#eef2ff;color:#4338ca}
+  .empty{color:var(--muted);text-align:center;padding:36px 10px;font-size:14px}
+  .empty .big{font-size:40px;display:block;margin-bottom:8px;opacity:.5}
+  .res-card{border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin-bottom:11px;background:#fff;
+    animation:slide .35s ease both}
+  @keyframes slide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .res-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .res-name{font-weight:700;font-size:15px}.res-cf{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;color:var(--accent)}
+  .bar{height:8px;border-radius:99px;background:#eef1f5;margin-top:9px;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:99px;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1);
+    background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .cf-note{font-size:11px;color:var(--muted);margin-top:5px}
+  .advice{background:#fff;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+    padding:10px 13px;margin-bottom:9px;font-size:13.5px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .advice .cf{float:right;color:var(--muted);font-size:11px;margin-left:8px}
+  .timeline{position:relative;padding-left:26px;margin-top:8px}
+  .timeline::before{content:"";position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:var(--line)}
+  .step{position:relative;margin-bottom:11px;font-size:12.5px;animation:slide .3s ease both}
+  .step::before{content:"";position:absolute;left:-22px;top:6px;width:10px;height:10px;border-radius:50%;
+    background:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.16)}
+  .step.fire::before{background:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.16)}
+  .step.assert::before{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+  .step.stop::before{background:#94a3b8;box-shadow:0 0 0 3px rgba(148,163,184,.16)}
+  .step .k{display:inline-block;min-width:52px;font-size:10px;font-weight:700;letter-spacing:.5px;
+    text-transform:uppercase;color:var(--muted)}
+  .step.fire .k{color:#7c3aed}.step.assert .k{color:#059669}
+  .panel-full{margin-top:20px}
+  .devbox{display:none}.devbox.on{display:block}
+  .rule-row{display:flex;gap:10px;padding:7px 10px;border-bottom:1px dashed var(--line);font-size:12px}
+  .rule-row:last-child{border-bottom:0}
+  .rule-row code{color:#7c3aed;font-weight:700;min-width:96px}
+  .rule-row .cf{margin-left:auto;color:var(--muted)}
+  .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
+  footer{text-align:center;color:#e0e7ff;font-size:12px;margin-top:26px;padding:0 10px}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#111827;color:#fff;
+    padding:12px 22px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:99;
+    box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="logo">🌱</div>
+    <h1>心理调适专家系统</h1>
+    <p>困扰类型 · 持续时间 · 严重程度 · 生活事件 · 支持系统 → 推理可能状态与调适建议</p>
+    <p class="subsub">基于产生式规则 + MYCIN CF 的心理健康科普内核</p>
+    <div class="badges">
+      <span class="badge">⚙️ 规则驱动 · 非问卷树</span>
+      <span class="badge">🔍 全程推理轨迹</span>
+      <span class="badge hot">⚠️ 仅供科普 · 严重请寻求专业帮助</span>
+    </div>
+  </header>
+
+  <div class="disclaimer danger">⚠️ 强免责声明：本系统仅供心理健康科普与自我调适参考，不构成心理咨询、诊断或治疗。若症状持续、加重或明显影响生活工作，请及时寻求专业心理咨询师或精神科医生帮助；如出现自伤念头，请立即联系紧急求助热线或前往急诊。</div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head">🧩 我的心理状态 <span class="n" id="factCount">已选 0 项</span></div>
+      <div class="body">
+        <div id="factGroups"></div>
+        <div class="actions">
+          <button class="btn-main" id="runBtn">▶ 开始推理</button>
+          <button class="btn-ghost" id="resetBtn">↺ 重置</button>
+          <button class="btn-ghost" id="demoBtn">💡 填入示例</button>
+        </div>
+        <p class="note">提示：选择困扰类型、持续时间、严重程度、生活事件与支持系统，点击「开始推理」获取可能状态与调适建议。本系统不替代专业心理咨询或治疗。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="head">🌿 可能状态 <span class="n" id="kbSize"></span></div>
+      <div class="body" id="results">
+        <div class="empty"><span class="big">🌱</span>未匹配到明确状态<br>试试补充困扰类型或持续时间</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card panel-full">
+    <div class="head">🧭 推理轨迹时间线 <span class="n" id="traceCount"></span></div>
+    <div class="body" id="trace"><div class="empty">推理过程将逐步记录在此</div></div>
+  </section>
+
+  <section class="card panel-full">
+    <div class="head">🔁 反向链演示 <span class="n">目标驱动 · 看看需要哪些事实</span></div>
+    <div class="body">
+      <div class="actions">
+        <select id="goalSelect" style="flex:1;min-width:180px;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit"></select>
+        <button class="btn-small" id="backBtn">验证目标是否可证明</button>
+      </div>
+      <div id="backResult" class="note"></div>
+    </div>
+  </section>
+
+  <section class="card panel-full devbox" id="devbox">
+    <div class="head">🛠 开发者模式 <span class="n">Konami ↑↑↓↓←→←→BA</span></div>
+    <div class="body" id="devRules"></div>
+  </section>
+
+  <footer>
+    ⚠️ 强免责声明：仅供心理健康科普，不替代心理咨询/治疗，严重情况请寻求专业帮助。<br>
+    SOLCAT Expert Systems Lab · Powered by rule engine &amp; MYCIN CF
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================================================================
+ * SOLCAT Expert Engine — 浏览器版专家系统推理内核 v2.1
+ * 忠实移植自 Python core.py：正向链/反向链、MYCIN CF、冲突消解、解释追踪
+ * 零依赖，可直接 <script src> 或内联。全局导出 ExpertEngine / EE。
+ * =================================================================== */
+(function (global) {
+  'use strict';
+
+  // ---------- CF 代数（MYCIN）----------
+  const CF = {
+    combine(a, b) {
+      if (a >= 0 && b >= 0) return a + b - a * b;
+      if (a < 0 && b < 0) return a + b + a * b;
+      const denom = 1 - Math.min(Math.abs(a), Math.abs(b));
+      return denom === 0 ? 0 : (a + b) / denom;
+    },
+    repeat(cf, n) {
+      // n 条独立证据支持同一结论
+      let r = 0;
+      for (let i = 0; i < n; i++) r = CF.combine(r, cf);
+      return r;
+    },
+    conjunction(...cfs) { return cfs.length ? Math.min(...cfs) : 0; },
+    disjunction(...cfs) { return cfs.length ? Math.max(...cfs) : 0; }
+  };
+
+  // ---------- 操作符 ----------
+  const OP = {
+    EQ: '==', NE: '!=', GT: '>', GE: '>=', LT: '<', LE: '<=',
+    IN: 'in', CONTAINS: 'contains', MATCH: 'match', TRUE: 'true'
+  };
+
+  function compareOp(v, op, target) {
+    try {
+      switch (op) {
+        case OP.EQ: return v === target;
+        case OP.NE: return v !== target;
+        case OP.GT: return v > target;
+        case OP.GE: return v >= target;
+        case OP.LT: return v < target;
+        case OP.LE: return v <= target;
+        case OP.IN: return Array.isArray(target) && target.includes(v);
+        case OP.CONTAINS: return (typeof v === 'string' || Array.isArray(v)) && v.includes(target);
+        case OP.MATCH: return new RegExp(target).test(String(v));
+        case OP.TRUE: return !!v;
+        default: return v === target;
+      }
+    } catch (e) { return false; }
+  }
+
+  // ---------- Fact ----------
+  class Fact {
+    constructor(key, value = true, cf = 1.0, source = 'user') {
+      this.key = key;
+      this.value = value;
+      this.cf = Math.max(-1, Math.min(1, Number(cf)));
+      this.source = source;
+      this.timestamp = Date.now();
+    }
+    condition(key, op, target) { return this.key === key && compareOp(this.value, op, target); }
+  }
+
+  // ---------- Condition / Action / Rule ----------
+  // cond(key, op, value, {required, negate})  —— op 用 OP 常量或字符串
+  function cond(key, op, value, opt = {}) {
+    return { key, op: op || OP.EQ, value: value === undefined ? true : value,
+             required: opt.required !== false, negate: !!opt.negate };
+  }
+  function act(key, value = true, cf = 1.0, type = 'assert') {
+    return { key, value, cf, type };
+  }
+  // rule(id, name, conditions, actions, {cf, priority, desc, tags})
+  function rule(id, name, conditions, actions, opt = {}) {
+    return { id, name: name || '', conditions, actions,
+             cf: opt.cf === undefined ? 1.0 : opt.cf,
+             priority: opt.priority || 0, description: opt.desc || '',
+             tags: opt.tags || [], enabled: opt.enabled !== false,
+             _sigs: new Set() };
+  }
+
+  function condEvaluate(c, facts) {
+    let best = 0;
+    for (const f of facts) {
+      if (f.condition(c.key, c.op, c.value)) {
+        const hit = Math.abs(f.cf);
+        if (hit > best) best = hit;
+      }
+    }
+    let ok = best > 0;
+    if (c.negate) ok = !ok;
+    return [ok, ok ? best : 0];
+  }
+
+  function ruleEvaluate(r, facts) {
+    const cfs = [];
+    for (const c of r.conditions) {
+      const [ok, cf] = condEvaluate(c, facts);
+      if (c.required && !ok) return [false, 0];
+      if (ok) cfs.push(cf);
+    }
+    return cfs.length ? [true, Math.min(...cfs)] : [false, 0];
+  }
+
+  // ---------- Explanation ----------
+  class Explanation {
+    constructor() { this.steps = []; this._n = 0; }
+    log(kind, message, ruleId = null, detail = {}) {
+      this.steps.push({ step: ++this._n, kind, rule_id: ruleId, message, detail, timestamp: Date.now() });
+    }
+    why(key) {
+      const out = [`=== 为什么得到「${key}」 ===`];
+      const hits = this.steps.filter(s => s.message.includes(key) || JSON.stringify(s.detail).includes(key));
+      if (!hits.length) return out.concat(['  (无相关步骤)']);
+      return out.concat(hits.map(s => `  步骤${s.step} [${s.kind}] ${s.message}`));
+    }
+    how(ruleId) {
+      const out = [`=== 规则 ${ruleId} 触发记录 ===`];
+      const hits = this.steps.filter(s => s.rule_id === ruleId);
+      return out.concat(hits.length ? hits.map(s => `  步骤${s.step} ${s.message}`) : ['  (未触发)']);
+    }
+    timeline() { return this.steps.map(s => `${String(s.step).padStart(3)}. [${s.kind.padEnd(8)}] ${s.message}`); }
+  }
+
+  // ---------- KnowledgeBase ----------
+  class KnowledgeBase {
+    constructor(name = '未命名知识库', description = '') {
+      this.name = name; this.description = description;
+      this.version = '2.1'; this.author = 'SOLCAT Expert Systems Lab';
+      this.rules = []; this.egg = null; this.meta = {};
+    }
+    add(r) { this.rules.push(r); return this; }
+    get length() { return this.rules.length; }
+    toJSON() {
+      return JSON.stringify({
+        name: this.name, description: this.description, version: this.version,
+        author: this.author, egg: this.egg, meta: this.meta,
+        rules: this.rules.map(r => ({
+          id: r.id, name: r.name, cf: r.cf, priority: r.priority,
+          description: r.description, tags: r.tags, enabled: r.enabled,
+          conditions: r.conditions, actions: r.actions
+        }))
+      }, null, 2);
+    }
+    static fromJSON(s) {
+      const d = typeof s === 'string' ? JSON.parse(s) : s;
+      const kb = new KnowledgeBase(d.name, d.description);
+      kb.version = d.version || '2.1'; kb.author = d.author || '';
+      kb.egg = d.egg || null; kb.meta = d.meta || {};
+      (d.rules || []).forEach(r => kb.add(rule(r.id, r.name, r.conditions || [], r.actions || [], r)));
+      return kb;
+    }
+  }
+
+  // ---------- InferenceEngine ----------
+  class InferenceEngine {
+    constructor(kb = new KnowledgeBase(), opt = {}) {
+      this.kb = kb;
+      this.strategy = opt.strategy || 'priority'; // priority/recency/specificity/random
+      this.maxIterations = opt.maxIterations || 100;
+      this.explanation = new Explanation();
+      this.reset();
+    }
+    reset() {
+      this.explanation = new Explanation();
+      this.kb.rules.forEach(r => r._sigs = new Set());
+    }
+    _assert(wm, fact, source) {
+      const key = fact.key;
+      if (!wm.has(key)) {
+        const f = new Fact(key, fact.value, fact.cf, source || fact.source || 'user');
+        wm.set(key, f);
+        this.explanation.log('assert', `写入事实「${key}」= ${JSON.stringify(f.value)} (CF=${f.cf.toFixed(2)})`, null, { key, value: f.value, cf: f.cf });
+        return true;
+      }
+      const old = wm.get(key);
+      // 同值：合并 CF；不同值：CF 高者覆盖
+      if (JSON.stringify(old.value) === JSON.stringify(fact.value)) {
+        const merged = CF.combine(old.cf, fact.cf);
+        const changed = Math.abs(merged - old.cf) > 1e-6;
+        old.cf = merged;
+        if (changed) this.explanation.log('merge', `合并证据「${key}」CF→${merged.toFixed(2)}`, null, { key, cf: merged });
+        return changed;
+      }
+      if (fact.cf > old.cf) {
+        wm.set(key, new Fact(key, fact.value, fact.cf, source || fact.source || 'rule'));
+        this.explanation.log('override', `事实「${key}」被更高置信度结论覆盖`, null, { key, cf: fact.cf });
+        return true;
+      }
+      return false;
+    }
+    _signature(r, wm) {
+      return r.conditions.map(c => {
+        const f = wm.get(c.key);
+        return f ? `${c.key}:${JSON.stringify(f.value)}` : `${c.key}:none`;
+      }).join('|');
+    }
+    _score(r, wm, condCf, it) {
+      switch (this.strategy) {
+        case 'specificity': return r.conditions.length * 100 + condCf;
+        case 'recency': {
+          const f = wm.get(r.conditions[0] && r.conditions[0].key);
+          return f ? f.timestamp : it;
+        }
+        case 'random': return Math.random();
+        default: return (r.priority || 0) * 1000 + condCf * 10 + (100 - it);
+      }
+    }
+    _fire(r, condCf, wm, it) {
+      this.explanation.log('fire', `触发规则 [${r.id}] ${r.name} (条件CF=${condCf.toFixed(2)})`, r.id, { rule: r.id });
+      let produced = false;
+      for (const a of r.actions) {
+        const strength = Math.min(Math.abs(condCf), 1) * Math.abs(r.cf) * Math.abs(a.cf === undefined ? 1 : a.cf);
+        if (a.type === 'recommend' || a.type === 'advice') {
+          // 建议类：追加而非覆盖
+          const recKey = `${a.key}#${r.id}`;
+          if (this._assert(wm, new Fact(recKey, a.value, strength, 'rule:' + r.id), 'rule')) produced = true;
+        } else {
+          if (this._assert(wm, new Fact(a.key, a.value, strength, 'rule:' + r.id), 'rule')) produced = true;
+        }
+      }
+      return produced;
+    }
+    forward(facts = [], goalKey = null) {
+      this.reset();
+      const wm = new Map();
+      (facts || []).forEach(f => this._assert(wm, f instanceof Fact ? f : new Fact(f.key, f.value, f.cf, f.source), 'user'));
+      this.explanation.log('start', `正向链推理开始（初始事实 ${wm.size}，规则 ${this.kb.rules.length}，策略 ${this.strategy}）`);
+      for (let it = 1; it <= this.maxIterations; it++) {
+        const agenda = [];
+        for (const r of this.kb.rules) {
+          if (!r.enabled) continue;
+          const [ok, condCf] = ruleEvaluate(r, Array.from(wm.values()));
+          if (!ok || condCf <= 0) continue;
+          const sig = this._signature(r, wm);
+          if (r._sigs.has(sig)) continue;
+          agenda.push([this._score(r, wm, condCf, it), r, condCf]);
+        }
+        if (!agenda.length) { this.explanation.log('stop', `第 ${it} 轮：无可触发规则，推理结束`); break; }
+        agenda.sort((a, b) => b[0] - a[0]);
+        const [, r, condCf] = agenda[0];
+        r._sigs.add(this._signature(r, wm));
+        const produced = this._fire(r, condCf, wm, it);
+        if (!produced) { this.explanation.log('stop', '无新结论，推理收敛'); break; }
+        if (goalKey && wm.has(goalKey)) { this.explanation.log('goal', `目标「${goalKey}」已达成`); break; }
+      }
+      return wm;
+    }
+    backward(goal, facts = []) {
+      this.reset();
+      const wm = new Map();
+      (facts || []).forEach(f => this._assert(wm, f instanceof Fact ? f : new Fact(f.key, f.value, f.cf, f.source), 'user'));
+      const visited = new Set();
+      const prove = (g, depth) => {
+        if (depth > 30 || visited.has(g)) return false;
+        visited.add(g);
+        if (wm.has(g)) return true;
+        // 找结论中含 goal 的规则
+        for (const r of this.kb.rules) {
+          const hit = r.actions.some(a => a.key === g);
+          if (!hit) continue;
+          const ok = r.conditions.every(c => prove(c.key, depth + 1) || wm.has(c.key));
+          if (ok) {
+            this.explanation.log('backward', `反向链证明「${g}」← 规则[${r.id}]`, r.id);
+            this._fire(r, 1.0, wm, depth);
+            return true;
+          }
+        }
+        return false;
+      };
+      const result = prove(goal, 0);
+      this.explanation.log('conclusion', `反向链目标「${goal}」${result ? '可证明' : '无法证明'}`);
+      return { proved: result, wm };
+    }
+    // 便捷：把 Map 转成结论对象（按前缀分组）
+    results(wm) {
+      const out = {};
+      for (const [k, f] of wm) {
+        if (k.includes('#') && ['建议','advice','recommend','description'].some(x => k.includes(x))) continue;
+        out[k] = { value: f.value, cf: Number(f.cf.toFixed(3)), source: f.source };
+      }
+      return out;
+    }
+    // 便捷：提取所有建议
+    advice(wm) {
+      const out = [];
+      for (const [k, f] of wm) {
+        if (k.startsWith('建议') || k.startsWith('advice') || k.startsWith('recommend')) {
+          out.push({ text: f.value, cf: Number(f.cf.toFixed(3)) });
+        }
+      }
+      return out.sort((a, b) => b.cf - a.cf);
+    }
+  }
+
+  // ---------- 导出 ----------
+  const API = { CF, OP, Fact, cond, act, rule, condEvaluate, ruleEvaluate,
+                Explanation, KnowledgeBase, InferenceEngine, version: '2.1' };
+  global.ExpertEngine = API;
+  global.EE = API; // 短别名
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+const DOMAIN_KB = {"name":"心理调适专家系统","description":"基于困扰类型、持续时间、严重程度、生活事件与支持系统，推理可能状态与调适建议 —— 仅供科普，不替代专业帮助","version":"2.1","author":"SOLCAT Expert Systems Lab","rules":[{"id":"PS-01","name":"急性压力反应","conditions":[{"key":"困扰类型","op":"contains","value":"压力过大","required":true,"negate":false},{"key":"持续时间","op":"in","value":["少于2周"],"required":true,"negate":false}],"actions":[{"key":"状态:急性压力反应","value":"急性压力反应","cf":1.0,"type":"assert"},{"key":"建议·PS-01","value":"执行计划：先用 4-7-8 呼吸法快速平复；把压力源写成清单，圈出可控项并只处理今天能做的一件；保证一顿好好吃饭和一次散步。","cf":1.0,"type":"recommend"}],"cf":0.87,"priority":10,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-02","name":"慢性压力","conditions":[{"key":"困扰类型","op":"contains","value":"压力过大","required":true,"negate":false},{"key":"持续时间","op":"in","value":["1至6个月","超过6个月"],"required":true,"negate":false}],"actions":[{"key":"状态:慢性压力累积","value":"慢性压力累积","cf":1.0,"type":"assert"},{"key":"建议·PS-02","value":"执行计划：重新划分工作与休息边界（如睡前 1 小时不处理工作）；每周安排 2 次 30 分钟有氧运动；用精力日志找出耗电点并做减法；必要时与上级或家人协商减负。","cf":1.0,"type":"recommend"}],"cf":0.89,"priority":12,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-03","name":"严重压力需专业评估","conditions":[{"key":"困扰类型","op":"contains","value":"压力过大","required":true,"negate":false},{"key":"严重程度","op":"==","value":"严重","required":true,"negate":false}],"actions":[{"key":"状态:建议寻求专业心理咨询","value":"建议寻求专业心理咨询","cf":1.0,"type":"assert"},{"key":"建议·PS-03","value":"当压力已严重到影响睡眠、躯体或日常功能，建议尽快预约心理咨询师或就医评估；在等待期间保持规律作息、减少重大决定，并告知可信赖的人。⚠️ 本系统不替代专业帮助。","cf":1.0,"type":"recommend"}],"cf":0.93,"priority":16,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-04","name":"短期睡眠紊乱","conditions":[{"key":"困扰类型","op":"contains","value":"睡眠问题","required":true,"negate":false},{"key":"持续时间","op":"in","value":["少于2周"],"required":true,"negate":false}],"actions":[{"key":"状态:短期睡眠节律紊乱","value":"短期睡眠节律紊乱","cf":1.0,"type":"assert"},{"key":"建议·PS-04","value":"执行计划：固定起床时间（包括周末）；睡前一小时远离屏幕与咖啡因；卧室只用于睡觉；若 20 分钟睡不着就起床做安静活动，困了再回床。","cf":1.0,"type":"recommend"}],"cf":0.88,"priority":11,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-05","name":"应激性失眠","conditions":[{"key":"困扰类型","op":"contains","value":"睡眠问题","required":true,"negate":false},{"key":"生活事件","op":"in","value":["考试压力","工作变动"],"required":true,"negate":false}],"actions":[{"key":"状态:应激相关睡眠问题","value":"应激相关睡眠问题","cf":1.0,"type":"assert"},{"key":"建议·PS-05","value":"执行计划：睡前把担忧写进「烦恼清单」并约定明天处理时间；尝试渐进式肌肉放松；白天保证日照与运动，避免白天补觉超过 20 分钟。","cf":1.0,"type":"recommend"}],"cf":0.86,"priority":11,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-06","name":"长期严重睡眠问题","conditions":[{"key":"困扰类型","op":"contains","value":"睡眠问题","required":true,"negate":false},{"key":"严重程度","op":"==","value":"严重","required":true,"negate":false},{"key":"持续时间","op":"in","value":["超过6个月"],"required":true,"negate":false}],"actions":[{"key":"状态:建议寻求专业心理咨询","value":"建议寻求专业心理咨询","cf":1.0,"type":"assert"},{"key":"建议·PS-06","value":"长期严重失眠可能与睡眠障碍或情绪问题相关，建议到睡眠门诊或心理科评估；不要自行长期服用助眠药；记录 2 周睡眠日记供医生参考。⚠️ 本系统不替代诊疗。","cf":1.0,"type":"recommend"}],"cf":0.94,"priority":17,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-07","name":"短暂低落情绪","conditions":[{"key":"困扰类型","op":"contains","value":"情绪低落","required":true,"negate":false},{"key":"持续时间","op":"in","value":["少于2周"],"required":true,"negate":false}],"actions":[{"key":"状态:短暂低落情绪","value":"短暂低落情绪","cf":1.0,"type":"assert"},{"key":"建议·PS-07","value":"执行计划：用行为激活打破低落循环——每天做一件有掌控感的小事（整理桌面、散步 15 分钟）；与一个人说说话；允许情绪存在，不苛责自己。","cf":1.0,"type":"recommend"}],"cf":0.86,"priority":10,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-08","name":"持续抑郁情绪倾向","conditions":[{"key":"困扰类型","op":"contains","value":"情绪低落","required":true,"negate":false},{"key":"持续时间","op":"in","value":["1至6个月"],"required":true,"negate":false}],"actions":[{"key":"状态:持续抑郁情绪倾向","value":"持续抑郁情绪倾向","cf":1.0,"type":"assert"},{"key":"建议·PS-08","value":"执行计划：保持规律作息与每周 3 次 30 分钟运动；把大目标拆成极小步骤，完成后打勾；主动维持 1–2 段社会连接；建议做一次专业心理评估以明确程度。","cf":1.0,"type":"recommend"}],"cf":0.91,"priority":14,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-09","name":"严重低落情绪","conditions":[{"key":"困扰类型","op":"contains","value":"情绪低落","required":true,"negate":false},{"key":"严重程度","op":"==","value":"严重","required":true,"negate":false}],"actions":[{"key":"状态:建议寻求专业心理咨询","value":"建议寻求专业心理咨询","cf":1.0,"type":"assert"},{"key":"建议·PS-09","value":"若持续低落并伴随无望感、兴趣丧失或自伤念头，请尽快联系心理咨询师/精神科或当地紧急求助热线，不要独自承受；把求助看作勇敢的一步。⚠️ 本系统不替代专业干预。","cf":1.0,"type":"recommend"}],"cf":0.96,"priority":19,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-10","name":"急性焦虑反应","conditions":[{"key":"困扰类型","op":"contains","value":"焦虑不安","required":true,"negate":false},{"key":"持续时间","op":"in","value":["少于2周"],"required":true,"negate":false}],"actions":[{"key":"状态:急性焦虑反应","value":"急性焦虑反应","cf":1.0,"type":"assert"},{"key":"建议·PS-10","value":"执行计划：焦虑发作时用 5-4-3-2-1 着陆法（看清 5 样、触摸 4 样、听 3 种、闻 2 种、尝 1 种）；放慢呼吸并延长呼气；把注意力拉回当下任务的一小步。","cf":1.0,"type":"recommend"}],"cf":0.87,"priority":10,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-11","name":"情境性焦虑","conditions":[{"key":"困扰类型","op":"contains","value":"焦虑不安","required":true,"negate":false},{"key":"生活事件","op":"in","value":["考试压力","工作变动"],"required":true,"negate":false}],"actions":[{"key":"状态:情境性焦虑","value":"情境性焦虑","cf":1.0,"type":"assert"},{"key":"建议·PS-11","value":"执行计划：把担忧具体化并区分「能准备的」和「控制不了的」；对可控项制定准备清单，对不可控项练习接纳；用渐进式暴露从低压力场景开始练习。","cf":1.0,"type":"recommend"}],"cf":0.85,"priority":11,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-12","name":"严重焦虑","conditions":[{"key":"困扰类型","op":"contains","value":"焦虑不安","required":true,"negate":false},{"key":"严重程度","op":"==","value":"严重","required":true,"negate":false}],"actions":[{"key":"状态:建议寻求专业心理咨询","value":"建议寻求专业心理咨询","cf":1.0,"type":"assert"},{"key":"建议·PS-12","value":"频繁惊恐发作或严重焦虑影响生活时，建议寻求认知行为治疗（CBT）等专业帮助；避免用酒精或药物自我处理；记录发作时间与诱因供专业人士参考。⚠️ 本系统不替代诊疗。","cf":1.0,"type":"recommend"}],"cf":0.93,"priority":16,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-13","name":"人际适应困扰","conditions":[{"key":"困扰类型","op":"contains","value":"人际冲突","required":true,"negate":false},{"key":"支持系统","op":"in","value":["家人朋友","同事同学"],"required":true,"negate":false}],"actions":[{"key":"状态:人际适应困扰","value":"人际适应困扰","cf":1.0,"type":"assert"},{"key":"建议·PS-13","value":"执行计划：用非暴力沟通表达——说观察、说感受、说需要、提具体请求；先复述对方观点再表达自己；把「谁对谁错」转成「下次怎么做不同」。","cf":1.0,"type":"recommend"}],"cf":0.84,"priority":10,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-14","name":"关系变故适应","conditions":[{"key":"困扰类型","op":"contains","value":"人际冲突","required":true,"negate":false},{"key":"生活事件","op":"in","value":["关系变故"],"required":true,"negate":false}],"actions":[{"key":"状态:关系变故适应困扰","value":"关系变故适应困扰","cf":1.0,"type":"assert"},{"key":"建议·PS-14","value":"执行计划：允许自己经历失落与愤怒；把注意力放回可照顾自己的日常；减少反复回想；必要时通过写信（不寄出）完成情绪表达，逐步建立新的生活节奏。","cf":1.0,"type":"recommend"}],"cf":0.86,"priority":11,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-15","name":"社会支持不足","conditions":[{"key":"困扰类型","op":"contains","value":"人际冲突","required":true,"negate":false},{"key":"支持系统","op":"in","value":["独处"],"required":true,"negate":false}],"actions":[{"key":"状态:社会支持不足","value":"社会支持不足","cf":1.0,"type":"assert"},{"key":"建议·PS-15","value":"执行计划：每周主动联系一位朋友或参加一次集体活动；加入兴趣社群建立弱连接；练习适度自我表露。持续孤立与低落并存时，建议寻求专业支持。","cf":1.0,"type":"recommend"}],"cf":0.85,"priority":10,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-16","name":"职业倦怠","conditions":[{"key":"困扰类型","op":"contains","value":"职业倦怠","required":true,"negate":false},{"key":"生活事件","op":"in","value":["工作变动"],"required":true,"negate":false}],"actions":[{"key":"状态:职业倦怠","value":"职业倦怠","cf":1.0,"type":"assert"},{"key":"建议·PS-16","value":"执行计划：设定下班后的「断连仪式」；每天安排一件与工作无关的恢复性活动；把耗竭感来源分类（工作量/控制感/价值感），优先改善可控的一项。","cf":1.0,"type":"recommend"}],"cf":0.87,"priority":11,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-17","name":"长期职业倦怠","conditions":[{"key":"困扰类型","op":"contains","value":"职业倦怠","required":true,"negate":false},{"key":"持续时间","op":"in","value":["超过6个月"],"required":true,"negate":false}],"actions":[{"key":"状态:长期职业倦怠","value":"长期职业倦怠","cf":1.0,"type":"assert"},{"key":"建议·PS-17","value":"执行计划：做一次价值澄清——列出最看重的工作要素并对照现状；规划一个 3 个月的调整实验（换岗、减负或学习新方向）；必要时找职业规划师或心理咨询师一起梳理。","cf":1.0,"type":"recommend"}],"cf":0.88,"priority":12,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-18","name":"严重职业倦怠","conditions":[{"key":"困扰类型","op":"contains","value":"职业倦怠","required":true,"negate":false},{"key":"严重程度","op":"==","value":"严重","required":true,"negate":false}],"actions":[{"key":"状态:建议寻求专业心理咨询","value":"建议寻求专业心理咨询","cf":1.0,"type":"assert"},{"key":"建议·PS-18","value":"长期严重倦怠常伴随抑郁或焦虑，建议进行专业心理评估；同时请医生排查躯体疾病（如甲状腺、贫血）所致的疲乏。⚠️ 本系统不替代医疗诊断。","cf":1.0,"type":"recommend"}],"cf":0.92,"priority":15,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-19","name":"自我效能感偏低","conditions":[{"key":"困扰类型","op":"contains","value":"自信心不足","required":true,"negate":false},{"key":"生活事件","op":"in","value":["考试压力","工作变动"],"required":true,"negate":false}],"actions":[{"key":"状态:自我效能感偏低","value":"自我效能感偏低","cf":1.0,"type":"assert"},{"key":"建议·PS-19","value":"执行计划：用「小目标累积法」，每天完成一个可验证的小任务并打勾；记录三条「今天做得不错的事」；减少与他人的上行比较，改和昨天的自己比。","cf":1.0,"type":"recommend"}],"cf":0.84,"priority":10,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-20","name":"自我评价固化","conditions":[{"key":"困扰类型","op":"contains","value":"自信心不足","required":true,"negate":false},{"key":"持续时间","op":"in","value":["1至6个月","超过6个月"],"required":true,"negate":false}],"actions":[{"key":"状态:负性自我评价固化","value":"负性自我评价固化","cf":1.0,"type":"assert"},{"key":"建议·PS-20","value":"执行计划：写下常对自己说的负面标签，逐条找反例证据；用「我暂时还不会」替代「我不行」；每周尝试一件稍有挑战的事，用行动结果更新自我认知。","cf":1.0,"type":"recommend"}],"cf":0.86,"priority":11,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-21","name":"注意力耗竭","conditions":[{"key":"困扰类型","op":"contains","value":"专注力差","required":true,"negate":false}],"actions":[{"key":"状态:注意力耗竭","value":"注意力耗竭","cf":1.0,"type":"assert"},{"key":"建议·PS-21","value":"执行计划：一次只做一件事并用 25 分钟番茄钟；关闭非必要通知；把最难任务放在精力最好的时段；每 90 分钟起身活动 5 分钟，保证睡眠是专注的基础。","cf":1.0,"type":"recommend"}],"cf":0.82,"priority":8,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-22","name":"焦虑相关注意分散","conditions":[{"key":"困扰类型","op":"contains","value":"专注力差","required":true,"negate":false},{"key":"困扰类型","op":"contains","value":"焦虑不安","required":true,"negate":false}],"actions":[{"key":"状态:焦虑相关注意分散","value":"焦虑相关注意分散","cf":1.0,"type":"assert"},{"key":"建议·PS-22","value":"执行计划：每天设定 15 分钟「担忧时间」把杂念集中处理；其余时间出现担忧时记为关键词并延后处理；配合正念呼吸练习，逐步把注意力拉回当下。","cf":1.0,"type":"recommend"}],"cf":0.87,"priority":12,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-23","name":"严重且缺乏支持","conditions":[{"key":"严重程度","op":"==","value":"严重","required":true,"negate":false},{"key":"支持系统","op":"in","value":["独处"],"required":true,"negate":false}],"actions":[{"key":"状态:建议寻求专业心理咨询","value":"建议寻求专业心理咨询","cf":1.0,"type":"assert"},{"key":"建议·PS-23","value":"严重困扰又缺少可倾诉的人时，请主动求助：联系心理咨询师、学校心理中心或医院心理科；也可先拨打公益心理援助热线。求助是照顾自己的有效方式。⚠️ 本系统不替代专业帮助。","cf":1.0,"type":"recommend"}],"cf":0.95,"priority":18,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-24","name":"长期中度困扰","conditions":[{"key":"持续时间","op":"in","value":["超过6个月"],"required":true,"negate":false},{"key":"严重程度","op":"==","value":"中等","required":true,"negate":false}],"actions":[{"key":"状态:建议寻求专业心理咨询","value":"建议寻求专业心理咨询","cf":1.0,"type":"assert"},{"key":"建议·PS-24","value":"困扰持续超过半年且已达中等程度，建议做一次系统评估以明确是否需要专业介入；同时坚持规律作息、运动与社会连接作为基础支持。","cf":1.0,"type":"recommend"}],"cf":0.9,"priority":15,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-25","name":"哀伤反应","conditions":[{"key":"生活事件","op":"in","value":["亲人变故"],"required":true,"negate":false},{"key":"困扰类型","op":"contains","value":"情绪低落","required":true,"negate":false}],"actions":[{"key":"状态:哀伤反应","value":"哀伤反应","cf":1.0,"type":"assert"},{"key":"建议·PS-25","value":"执行计划：接纳哀伤的起伏，不必强求「快点好起来」；保留与逝者相关的纪念方式；向可信赖的人倾诉；若长期无法恢复日常功能，考虑哀伤辅导或专业帮助。","cf":1.0,"type":"recommend"}],"cf":0.88,"priority":13,"description":"","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-EGG-01","name":"【隐藏】SOLCAT 心晴守护者","conditions":[{"key":"彩蛋关键词","op":"==","value":"solcat心晴","required":true,"negate":false}],"actions":[{"key":"状态:SOLCAT 心晴守护者","value":"SOLCAT 心晴守护者","cf":1.0,"type":"assert"},{"key":"建议·PS-EGG-01","value":"隐藏身份解锁：你已点亮心晴守护者的技能树。秘籍——照顾情绪先照顾身体：睡够、吃好、动起来、连上人。愿你有觉察，也有被接住的时刻。⚠️ 科普内容不替代专业帮助。","cf":1.0,"type":"recommend"}],"cf":0.98,"priority":99,"description":"输入暗号 solcat心晴 解锁","enabled":true,"tags":["科普","心理调适"],"fire_count":0},{"id":"PS-EGG-02","name":"【隐藏】开发者模式","conditions":[{"key":"开发者模式","op":"true","value":true,"required":true,"negate":false}],"actions":[{"key":"状态:SOLCAT 心理实验室首席","value":"SOLCAT 心理实验室首席","cf":1.0,"type":"assert"},{"key":"建议·PS-EGG-02","value":"Konami 秘籍生效：全部规则已展开。愿你既能看见自己的模式，也能温柔地对待自己。推理，是一件很酷的事。","cf":1.0,"type":"recommend"}],"cf":0.98,"priority":98,"description":"Konami ↑↑↓↓←→←→BA 解锁","enabled":true,"tags":["科普","心理调适"],"fire_count":0}],"egg":"SOLCAT-ES-2K26"};
+(function(){
+  'use strict';
+  const CFG = {"groups": [{"key": "困扰类型", "title": "困扰类型", "type": "multi", "options": ["压力过大", "睡眠问题", "情绪低落", "焦虑不安", "人际冲突", "职业倦怠", "自信心不足", "专注力差"], "hint": "可多选"}, {"key": "持续时间", "title": "持续时间", "type": "single", "options": ["少于2周", "2周至1个月", "1至6个月", "超过6个月"]}, {"key": "严重程度", "title": "严重程度", "type": "single", "options": ["轻微", "中等", "严重"]}, {"key": "生活事件", "title": "近期生活事件", "type": "single", "options": ["考试压力", "工作变动", "关系变故", "经济压力", "亲人变故", "无明显事件"]}, {"key": "支持系统", "title": "支持系统", "type": "single", "options": ["家人朋友", "同事同学", "独处", "已寻求专业帮助"]}, {"key": "彩蛋关键词", "title": "神秘暗号", "type": "text", "hint": "输入暗号有惊喜"}], "resultPrefix": "状态:", "resultHeading": "可能状态（按置信度排序）：", "resultIcon": "🌿", "resultEmpty": "未匹配到明确状态<br>试试补充困扰类型或持续时间", "adviceTitle": "调适建议 / 何时寻求专业心理咨询：", "goals": ["状态:建议寻求专业心理咨询", "状态:急性焦虑反应", "状态:SOLCAT 心晴守护者"], "eggWord": "solcat心晴", "demo": {"困扰类型": ["睡眠问题", "焦虑不安", "压力过大"], "持续时间": "2周至1个月", "严重程度": "中等", "生活事件": "工作变动", "支持系统": "家人朋友"}, "demoToast": "已填入示例：睡眠/焦虑/压力 + 工作变动（科普参考，不替代专业帮助）", "consoleLines": ["  ____             _   _       _   _", " / ___|  ___  _ __| |_(_) __ _| |_| |__", " \\___ \\ / _ \\| '__| __| |/ _` | __| '_ \\", "  ___) | (_) | |  | |_| | (_| | |_| | | |", " |____/ \\___/|_|   \\__|_|\\__,_|\\__|_| |_|", "", "  心理调适专家系统  ·  SOLCAT Expert Systems Lab", "  \"推理，是一件很酷的事。\"", "  Konami: ↑↑↓↓←→←→BA   |   暗号: solcat心晴"]};
+
+  const kb=EE.KnowledgeBase.fromJSON(DOMAIN_KB);
+  const engine=new EE.InferenceEngine(kb,{strategy:'priority'});
+  const state={};
+  let devMode=false;
+  const $=id=>document.getElementById(id);
+
+  function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove('on'),2600);}
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+  function buildFactsUI(){
+    const host=$('factGroups');host.innerHTML='';
+    CFG.groups.forEach(g=>{
+      const box=document.createElement('div');box.className='group';
+      const h=document.createElement('h3');
+      h.innerHTML=escapeHtml(g.title)+(g.hint?'<span class="hint">'+escapeHtml(g.hint)+'</span>':'');
+      box.appendChild(h);
+      state[g.key]=g.type==='multi'?new Set():'';
+      if(g.type==='text'){
+        const inp=document.createElement('input');inp.type='text';inp.id='fact-'+g.key;
+        inp.placeholder='例如：'+CFG.eggWord;
+        inp.addEventListener('input',()=>{state[g.key]=inp.value;updateCount();});
+        box.appendChild(inp);
+      }else{
+        const chips=document.createElement('div');chips.className='chips';
+        g.options.forEach(opt=>{
+          const lab=document.createElement('label');lab.className='chip';
+          const cb=document.createElement('input');cb.type=g.type==='multi'?'checkbox':'radio';
+          cb.name='g-'+g.key;cb.value=opt;
+          cb.addEventListener('change',()=>{
+            if(g.type==='multi'){cb.checked?state[g.key].add(opt):state[g.key].delete(opt);}
+            else state[g.key]=opt;
+            updateCount();
+          });
+          const sp=document.createElement('span');sp.textContent=opt;
+          lab.appendChild(cb);lab.appendChild(sp);chips.appendChild(lab);
+        });
+        box.appendChild(chips);
+      }
+      host.appendChild(box);
+    });
+    updateCount();
+  }
+
+  function updateCount(){
+    let n=0;
+    CFG.groups.forEach(g=>{if(g.type==='multi')n+=state[g.key].size;else if(state[g.key])n++;});
+    $('factCount').textContent='已选 '+n+' 项';
+  }
+
+  function collectFacts(){
+    const facts=[];
+    CFG.groups.forEach(g=>{
+      const v=state[g.key];
+      if(g.type==='multi'){if(v.size)facts.push(new EE.Fact(g.key,Array.from(v)));}
+      else if(g.type==='text'){if(v&&v.trim())facts.push(new EE.Fact(g.key,v.trim()));}
+      else if(v){facts.push(new EE.Fact(g.key,v));}
+    });
+    if(devMode)facts.push(new EE.Fact('开发者模式',true));
+    return facts;
+  }
+
+  function bar(cf){
+    const pct=Math.round(cf*100);
+    const color=cf>=.9?'linear-gradient(90deg,#dc2626,#f97316)':cf>=.75?'linear-gradient(90deg,#d97706,#f59e0b)':'linear-gradient(90deg,var(--accent),var(--accent2))';
+    return '<div class="bar"><i style="background:'+color+';width:'+pct+'%"></i></div>';
+  }
+
+  function render(){
+    const facts=collectFacts();
+    if(!facts.length){toast('请先勾选至少一项事实');return;}
+    const wm=engine.forward(facts);
+    const res=engine.results(wm);
+    const adv=engine.advice(wm);
+    const items=Object.keys(res).filter(k=>k.indexOf(CFG.resultPrefix)===0&&res[k].cf>0)
+      .map(k=>({name:res[k].value,cf:res[k].cf,source:res[k].source}))
+      .sort((a,b)=>b.cf-a.cf);
+    let html='';
+    if(items.length){
+      html+='<div style="font-size:13px;color:var(--muted);margin:2px 0 10px">'+CFG.resultHeading+'</div>';
+      items.forEach(c=>{
+        html+='<div class="res-card"><div class="res-top"><span class="res-name">'+CFG.resultIcon+' '+escapeHtml(c.name)+
+          '</span><span class="res-cf">'+(c.cf*100).toFixed(1)+'%</span></div>'+bar(c.cf)+
+          '<div class="cf-note">来源 '+escapeHtml(c.source)+' · CF='+c.cf.toFixed(3)+'</div></div>';
+      });
+    }else{
+      html+='<div class="empty"><span class="big">🤔</span>'+CFG.resultEmpty+'</div>';
+    }
+    if(adv.length){
+      html+='<div style="font-size:13px;color:var(--muted);margin:14px 0 8px">'+CFG.adviceTitle+'</div>';
+      adv.forEach(a=>{html+='<div class="advice"><span class="cf">'+(a.cf*100).toFixed(0)+'%</span>'+escapeHtml(a.text)+'</div>';});
+    }
+    $('results').innerHTML=html;
+    renderTrace(engine.explanation.steps);
+    buildGoals();
+    toast('推理完成：'+items.length+' 个结果');
+  }
+
+  function renderTrace(steps){
+    if(!steps||!steps.length){$('trace').innerHTML='<div class="empty">暂无推理步骤</div>';$('traceCount').textContent='';return;}
+    const names={start:'开始',assert:'写入',merge:'合并',override:'覆盖',fire:'触发',stop:'结束',goal:'目标',backward:'反向',conclude:'结论',warn:'警告',ask:'询问'};
+    let html='<div class="timeline">';
+    steps.forEach(s=>{
+      html+='<div class="step '+escapeHtml(s.kind)+'"><span class="k">'+escapeHtml(names[s.kind]||s.kind)+'</span> '+escapeHtml(s.message)+'</div>';
+    });
+    $('trace').innerHTML=html+'</div>';
+    $('traceCount').textContent=steps.length+' 步';
+  }
+
+  function buildGoals(){
+    const sel=$('goalSelect');const cur=sel.value;sel.innerHTML='';
+    CFG.goals.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g.replace(CFG.resultPrefix,'');sel.appendChild(o);});
+    if(cur)sel.value=cur;
+  }
+
+  function reset(){
+    CFG.groups.forEach(g=>{
+      if(g.type==='text'){state[g.key]='';const el=$('fact-'+g.key);if(el)el.value='';}
+      else if(g.type==='multi'){state[g.key].clear();}
+      else state[g.key]='';
+    });
+    document.querySelectorAll('.chip input').forEach(c=>c.checked=false);
+    $('results').innerHTML='<div class="empty"><span class="big">'+CFG.resultIcon+'</span>'+CFG.resultEmpty+'</div>';
+    $('trace').innerHTML='<div class="empty">推理过程将逐步记录在此</div>';
+    $('traceCount').textContent='';$('backResult').textContent='';
+    updateCount();
+  }
+
+  function demo(){
+    reset();
+    Object.keys(CFG.demo).forEach(key=>{
+      const val=CFG.demo[key],g=CFG.groups.find(x=>x.key===key);
+      if(!g)return;
+      if(g.type==='multi')val.forEach(v=>state[key].add(v));
+      else state[key]=val;
+      document.querySelectorAll('.chip input').forEach(c=>{
+        if(c.name==='g-'+key&&(g.type==='multi'?val.indexOf(c.value)>=0:c.value===val))c.checked=true;
+      });
+    });
+    updateCount();toast(CFG.demoToast);
+  }
+
+  const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let kpos=0;
+  document.addEventListener('keydown',e=>{
+    const key=e.key.length===1?e.key.toLowerCase():e.key;
+    if(key===KONAMI[kpos]){kpos++;if(kpos===KONAMI.length){kpos=0;unlockDev();}}
+    else kpos=key===KONAMI[0]?1:0;
+  });
+  function unlockDev(){
+    devMode=true;$('devbox').classList.add('on');
+    let h='<p class="note">已解锁全部 '+kb.rules.length+' 条规则。隐藏规则以「【隐藏】」标记。</p>';
+    kb.rules.forEach(r=>{
+      const conds=r.conditions.map(c=>c.key+(c.negate?' ≠ ':' ')+c.op+' '+JSON.stringify(c.value)).join(' ∧ ');
+      h+='<div class="rule-row"><code>'+escapeHtml(r.id)+'</code><span>'+escapeHtml(r.name)+
+        ' <span style="color:#6b7280">IF '+escapeHtml(conds)+'</span></span><span class="cf">CF '+r.cf.toFixed(2)+'</span></div>';
+    });
+    $('devRules').innerHTML=h;
+    const inp=$('fact-彩蛋关键词');if(inp&&!inp.value){inp.value=CFG.eggWord;state['彩蛋关键词']=CFG.eggWord;updateCount();}
+    toast('🎉 Konami 秘籍生效 · 开发者模式已解锁');
+  }
+
+  $('runBtn').addEventListener('click',render);
+  $('resetBtn').addEventListener('click',reset);
+  $('demoBtn').addEventListener('click',demo);
+  $('backBtn').addEventListener('click',()=>{
+    const goal=$('goalSelect').value;if(!goal)return;
+    const engine2=new EE.InferenceEngine(kb,{strategy:'priority'});
+    const out=engine2.backward(goal,collectFacts());
+    $('backResult').innerHTML='<b>目标「'+escapeHtml(goal.replace(CFG.resultPrefix,''))+'」</b>：'+
+      (out.proved?'✅ 可证明':'❌ 当前事实不足以证明')+
+      '<br>反向链共 '+engine2.explanation.steps.length+' 步。完整轨迹已显示在下方时间线。';
+    renderTrace(engine2.explanation.steps);
+  });
+
+  $('kbSize').textContent='共 '+kb.rules.length+' 条规则';
+  buildFactsUI();buildGoals();
+  console.log('%c'+CFG.consoleLines.join('\n'),'color:'+getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()+';font-weight:bold;font-size:12px;line-height:1.4');
+})();
+</script>
+</body>
+</html>
